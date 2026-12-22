@@ -1,0 +1,25 @@
+name: ${project.name}
+version: ${project.version}
+description: ${project.description}
+authors: [cereal, Sleaker, mung3r, DebuffPvP]
+website: ${project.url}
+api-version: 1.13
+
+main: ${mainClass}
+load: startup
+
+commands:
+  vault-info:
+    description: Displays information about Vault 
+    usage: |
+           /<command> - Displays Vault information
+    permission: vault.admin
+  vault-convert:
+    description: Copies balances into missing accounts in the destination economy
+    usage: |
+           /<command> [economy1] [economy2]
+    permission: vault.admin
+permissions:
+  vault.admin:
+    description: Allows access to /vault-info and /vault-convert.
+    default: op

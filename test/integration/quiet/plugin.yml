@@ -1,0 +1,6 @@
+name: VaultQuiet
+main: VaultQuiet
+version: 1.0.0
+depend: [Vault]
+commands:
+  vaultquiet: {}

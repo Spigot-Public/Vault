@@ -1,0 +1,6 @@
+name: ShopProbe
+version: 1.0.0
+main: ShopProbe
+depend: [Vault, ShopGUIPlus]
+commands:
+  shopprobe: {}
