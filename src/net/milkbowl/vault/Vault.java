@@ -120,6 +120,7 @@ public class Vault extends JavaPlugin {
     public void onEnable() {
         log = getLogger();
         sm = getServer().getServicesManager();
+        BundledExpansion.install(this);
         loadEconomy();
         loadPermission();
         loadChat();

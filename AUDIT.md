@@ -1,5 +1,7 @@
 # Vault 1.7.4 without update checks
 
+This report covers the earlier build. See [the bundled expansion report](EXPANSION-TESTS.md) for the current build and file digests.
+
 This revision keeps the Vault name, version 1.7.4, VaultAPI 1.7, authors and command permissions. Use the SHA-256 digest below to distinguish this release from earlier builds that report the same version.
 
 `29806cce9c10e4d2923ffba5bd60546378a76c32ecf40637a9315a1b67d827de`

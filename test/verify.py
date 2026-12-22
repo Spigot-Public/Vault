@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 from zipfile import ZipFile
+from io import BytesIO
 import re
 import subprocess
 
@@ -50,8 +51,22 @@ with ZipFile(opts.original) as old, ZipFile(opts.candidate) as new:
         b'java/net/URL', b'UpdateSession')), 'No Vault config, update permission, updater task or feed')
     verify(all(n.startswith(prefix) and int.from_bytes(new.read(n)[6:8],'big')<=52 for n in current),
            'Java 8 bytecode and Vault namespace only')
-    verify(not any(n.startswith(('lib/','build-support/','test/')) or n.endswith('.jar') for n in new.namelist()),
-           'No provider JARs or test folders bundled')
+    bundle = 'expansions/Vault-Expansion.jar'
+    verify([n for n in new.namelist() if n.endswith('.jar')] == [bundle] and not any(
+        n.startswith(('lib/','build-support/','test/')) for n in new.namelist()),
+        'Only the PlaceholderAPI expansion is nested, no test or provider JARs')
+    payload = new.read(bundle)
+    verify(payload == opts.candidate.with_name('Vault-Expansion.jar').read_bytes(),
+           'Embedded expansion is byte-identical to the standalone build')
+    with ZipFile(BytesIO(payload)) as expansion:
+        main = 'net/milkbowl/vault/expansion/VaultExpansion.class'
+        verify(main in expansion.namelist() and 'plugin.yml' not in expansion.namelist()
+               and expansion.testzip() is None and all(
+               n.startswith('net/milkbowl/vault/expansion/') and int.from_bytes(expansion.read(n)[6:8],'big') <= 52
+               for n in expansion.namelist() if n.endswith('.class')),
+               'Valid Java 8 expansion, with no embedded API classes')
+        verify(b'Implementation-Version: 1.0.0' in expansion.read('META-INF/MANIFEST.MF')
+               and b'1.0.0' in expansion.read(main), 'Expansion reports 1.0.0')
     meta=new.read('plugin.yml').decode()
     verify(all(t in meta.splitlines() for t in ['name: Vault','version: 1.7.4','main: net.milkbowl.vault.Vault',
            'authors: [cereal, Sleaker, mung3r, DebuffPvP]', '  vault-info:', '  vault-convert:', '  vault.admin:']),
